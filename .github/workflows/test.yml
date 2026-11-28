@@ -1,0 +1,39 @@
+name: test
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "branch"
+        default: "testing"
+      seed_from:
+        description: "initial seed"
+        default: "7"
+      seed_to:
+        description: "final seed"
+        default: "7"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch source
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          git clone -q https://repo.or.cz/vis-parkour.git -b $REF
+      - uses: leafo/gh-actions-lua@v13
+      - uses: leafo/gh-actions-luarocks@v6
+      - name: install Lua dependencies
+        run: |
+          luarocks install lpeg
+          luarocks install luafilesystem
+      - name: Run tests
+        env:
+          FROM: ${{ inputs.seed_from }}
+          UPTO: ${{ inputs.seed_to }}
+        working-directory: vis-parkour
+        run: |
+          seq $FROM $UPTO | xargs -rn 1 ./test/fuzz.lua -j 4 -S
