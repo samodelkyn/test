@@ -23,7 +23,7 @@ jobs:
         env:
           REF: ${{ inputs.ref }}
         run: |
-          git clone -q https://repo.or.cz/vis-parkour.git -b $REF
+          git clone -q https://repo.or.cz/vis-parkour.git -b "$REF"
       - uses: leafo/gh-actions-lua@v13
       - uses: leafo/gh-actions-luarocks@v6
       - name: install lpeg
@@ -34,4 +34,4 @@ jobs:
           UPTO: ${{ inputs.seed_to }}
         working-directory: vis-parkour
         run: |
-          seq $FROM $UPTO | xargs -rn 1 ./test/fuzz.lua -j 4 --seed
+          seq "$FROM" "$UPTO" | xargs -rn 1 ./test/fuzz.lua -j $(nproc) --seed
